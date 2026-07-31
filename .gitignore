@@ -1,0 +1,66 @@
+# ============================================================
+# proj57 仓库根 .gitignore
+# 原则：提交源码 / 脚本 / 文档 / 小结果归档；
+#       排除大模型、数据集、构建产物、工具链镜像 —— 均可由脚本或 README 流程重建。
+# 注意：gitignore 不支持行内注释，所有 # 注释必须独占一行。
+# 复现：sg2002/README.md、proj57/README.md、act-starryos-sg2002-rust/README.md
+# ============================================================
+
+# Sophgo TPU 工具链镜像（各 ~2GB，从 Sophgo 官方获取）
+*.tar.gz
+
+# 模型文件（全链路可由脚本重建；多数超 GitHub 100MB 单文件限制）
+# *.pt = PyTorch checkpoint（HF 可下载）；*.onnx/cvimodel/mlir = TPU-MLIR 各阶段产物
+*.pt
+*.onnx
+*.cvimodel
+*.mlir
+*.prototxt
+
+# TPU-MLIR 转换中间产物（model_transform / model_deploy 自动生成）
+*_weight*.npz
+*_all_weight.npz
+*_addressed_*.npz
+_weight_map.csv
+*_tensor_info.txt
+*.mlircache
+sg2002/act_bf16/
+
+# 训练数据集（666 帧，download_data.ipynb 获取）—— 排除；仅保留 checkpoint
+proj57/output/*
+!proj57/output/train/
+proj57/output/train/*
+!proj57/output/train/model.pt
+
+# Rust 构建产物（cargo build 可重建）
+**/target/
+
+# StarryOS 镜像与构建产物（build-starryos.sh 可重建，2GB+）
+proj57/StarryOS/
+
+# 校准 / 评测原始数据（脚本可重建；保留 10 帧小结果归档）
+*.npz
+!sg2002/eval/actions_n10.npz
+
+# SG2002 板级 StarryOS 工作（真板部署文档/补丁/脚本，非模型导出流程必需；独立仓库，按需单独拉取）
+/act-starryos-sg2002-rust/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.ipynb_checkpoints/
+
+# 虚拟环境
+.venv/
+venv/
+env/
+
+# 编辑器 / IDE / 系统
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
