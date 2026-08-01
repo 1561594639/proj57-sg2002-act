@@ -1,23 +1,28 @@
 # ============================================================
 # proj57 仓库根 .gitignore
-# 原则：提交源码 / 脚本 / 文档 / 小结果归档；
-#       排除大模型、数据集、构建产物、工具链镜像 —— 均可由脚本或 README 流程重建。
-# 注意：gitignore 不支持行内注释，所有 # 注释必须独占一行。
-# 复现：sg2002/README.md、proj57/README.md、act-starryos-sg2002-rust/README.md
+# 原则：提交源码/脚本/文档 + sg2002 导出产物（大文件走 LFS）；
+#       排除数据集、构建产物、工具链镜像。
+# 注意：gitignore 不支持行内注释，# 注释必须独占一行。
+# 复现：sg2002/README.md、proj57/README.md
 # ============================================================
 
 # Sophgo TPU 工具链镜像（各 ~2GB，从 Sophgo 官方获取）
 *.tar.gz
 
-# 模型文件（全链路可由脚本重建；多数超 GitHub 100MB 单文件限制）
-# *.pt = PyTorch checkpoint（HF 可下载）；*.onnx/cvimodel/mlir = TPU-MLIR 各阶段产物
+# 模型文件：默认排除；sg2002 导出产物随仓库分发（走 LFS）
+# *.pt=checkpoint；onnx/cvimodel/mlir=TPU-MLIR 各阶段产物
 *.pt
 *.onnx
 *.cvimodel
 *.mlir
 *.prototxt
 
-# TPU-MLIR 转换中间产物（model_transform / model_deploy 自动生成）
+# 例外：sg2002 导出产物随仓库提交（>50MB 走 LFS，见 .gitattributes）
+!sg2002/act.onnx
+!sg2002/act_bf16.cvimodel
+!sg2002/act.mlir
+
+# TPU-MLIR 转换中间产物（自动生成，不提交）
 *_weight*.npz
 *_all_weight.npz
 *_addressed_*.npz
@@ -38,11 +43,12 @@ proj57/output/train/*
 # StarryOS 镜像与构建产物（build-starryos.sh 可重建，2GB+）
 proj57/StarryOS/
 
-# 校准 / 评测原始数据（脚本可重建；保留 10 帧小结果归档）
+# 校准 / 评测原始数据（默认排除；保留 10 帧结果 + sg2002 校准集）
 *.npz
 !sg2002/eval/actions_n10.npz
+!sg2002/calibration/calibration_data.npz
 
-# SG2002 板级 StarryOS 工作（真板部署文档/补丁/脚本，非模型导出流程必需；独立仓库，按需单独拉取）
+# SG2002 板级 StarryOS 工作（独立仓库，按需单独拉取）
 /act-starryos-sg2002-rust/
 
 # Python
